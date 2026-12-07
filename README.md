@@ -18,35 +18,35 @@
 
 ## 📑 Table of Contents
 
-| # | Section | Summary |
-| :-: | :--- | :--- |
-| 1 | [Overview](#-overview) | Project vision, design philosophy, privacy model, and core use cases |
-| 2 | [Key Features](#-key-features) | Dual-mode UI, streaming voice pipeline, speaker lock, and multi-session tools |
-| 3 | [System Architecture](#-system-architecture) | High-level end-to-end data flow from browser mic to Colab T4 GPU and Drive |
-| 4 | [Complete Tech Stack](#-complete-tech-stack) | Full breakdown of frontend, backend, AI models, runtime libraries, and storage |
-| 5 | [Telemetry & Execution Pipeline](#-telemetry--execution-pipeline) | Tracked latency fields and single-GPU concurrency architecture |
-| 6 | [Quick-Solve Control Panel](#-quick-solve-control-panel) | One-click Colab launcher, diagnostics, link refresh, and safe server reset |
-| 7 | [Quick Start Guide](#-quick-start-guide) | Step-by-step instructions to run Nova Studio on Google Colab |
-| 8 | [Studio Controls, Voices & Personas](#-studio-controls-voices--personas) | Available AI personalities, Kokoro English voices, orb themes, and shortcuts |
-| 9 | [Google Drive Storage & Guardrails](#-google-drive-storage--guardrails) | Persistent Drive layout, input/output filters, and XSS hygiene |
-| 10 | [Troubleshooting & FAQ](#-troubleshooting--faq) | Common Colab runtime, tunnel, and browser mic solutions |
-| 11 | [License](#-license) | Open-source MIT license and upstream model weight attribution |
+| No. | Section | What You'll Learn | Quick Jump |
+| :-: | :--- | :--- | :-: |
+| 1 | **Project Overview** | Vision, zero-API architecture, Drive persistence, and ideal use cases | [Jump →](#-project-overview) |
+| 2 | **Key Features** | Dual-mode UI, streaming voice pipeline, speaker lock, and multi-session sync | [Jump →](#-key-features) |
+| 3 | **System Architecture** | End-to-end flow from browser mic/VAD to Colab T4 GPU and Google Drive | [Jump →](#-system-architecture) |
+| 4 | **Complete Tech Stack** | Compact breakdown of frontend, backend, AI models, CUDA libs, and storage | [Jump →](#-complete-tech-stack) |
+| 5 | **Telemetry & Execution Pipeline** | Tracked latency fields and single-GPU concurrency model | [Jump →](#-telemetry--execution-pipeline) |
+| 6 | **Quick-Solve Control Panel** | Colab launcher buttons: Health Check, Auto-Fix, Link Refresh, and Reset | [Jump →](#-quick-solve-control-panel) |
+| 7 | **Quick Start Guide** | Step-by-step setup to launch Nova Studio on Google Colab T4 GPU | [Jump →](#-quick-start-guide) |
+| 8 | **Studio Panel Buttons & Settings** | Complete guide to every UI button, drawer setting, voice, persona, and shortcut | [Jump →](#-studio-panel-buttons--settings) |
+| 9 | **Google Drive Storage & Guardrails** | Drive directory layout, input/output filters, and frontend XSS safety | [Jump →](#-google-drive-storage--guardrails) |
+| 10 | **Troubleshooting & FAQ** | Solutions for Colab disconnects, tunnel drops, mic errors, and port locks | [Jump →](#-troubleshooting--faq) |
+| 11 | **License** | MIT License and upstream model weights notice | [Jump →](#-license) |
 
 ---
 
-## 🌟 Overview
+## 🌟 Project Overview
 
-**Nova Studio** is a full-stack conversational AI studio designed to bring a responsive, natural, **voice-first and text-synchronized assistant** to anyone with a free **Google Colab T4 GPU** — without relying on paid LLM, STT, or TTS APIs.
+**Nova Studio** is a full-stack conversational AI studio designed to deliver a responsive, natural, **voice-first and text-synchronized AI assistant** on a free **Google Colab T4 GPU** — without paid LLM, STT, or TTS API keys.
 
 ### Why Nova Studio?
 
-- **Zero External AI API Costs:** Every stage of the intelligence pipeline — Speech-to-Text (`Whisper large-v3-turbo`), reasoning (`Qwen3.5-4B`), Voice Synthesis (`Kokoro-82M`), and Speaker Verification (`3D-Speaker CAM++`) — runs locally inside your dedicated Colab GPU session.
-- **Voice & Chat Unified in One Workspace:** Start a hands-free conversation in **Voice Orb Mode**, switch seamlessly to **Chat Mode** to read or type detailed messages, and trigger **🔊 Listen** on any reply without losing context.
-- **Built for Ephemeral Cloud Runtimes:** Google Colab sessions reset after idle periods, which normally breaks setup workflows. Nova Studio caches all models, wheels, chat sessions, voiceprints, and logs in **Google Drive**, while a **Quick-Solve Control Panel** restores dependencies and tunnels in seconds.
-- **Privacy & Control First:** Your voiceprint (`voiceprint.npy`), conversations (`sessions.json`), and JSONL telemetry (`traces.jsonl`) stay inside your private Google Drive folder (`MyDrive/AI_Voice_Assistant`) and can be exported or wiped anytime with one click.
+- **Zero External AI API Costs:** Speech-to-Text (`Whisper large-v3-turbo`), reasoning (`Qwen3.5-4B`), Voice Synthesis (`Kokoro-82M`), and Speaker Verification (`3D-Speaker CAM++`) all run inside your dedicated Colab GPU session.
+- **Voice & Chat Unified in One Workspace:** Start a hands-free conversation in **Voice Orb Mode**, switch seamlessly to **Chat Mode** to type or read longer replies, and click **🔊 Listen** on any message without losing conversation context.
+- **Built for Ephemeral Cloud Runtimes:** Google Colab sessions reset after idle periods. Nova Studio caches all models, CUDA wheels, chat sessions, voiceprints, and logs in **Google Drive**, while the **Quick-Solve Control Panel** restores dependencies and tunnels in seconds.
+- **Privacy & Control First:** Your voiceprint (`voiceprint.npy`), conversations (`sessions.json`), and telemetry logs (`traces.jsonl`) stay inside your private Google Drive folder (`MyDrive/AI_Voice_Assistant`) and can be exported or wiped anytime with one click.
 
 > [!TIP]
-> **Ideal For:** Developers building local voice agents, learners practicing English conversation or technical interviews with **Coach** / **Tutor** personas, and researchers experimenting with streaming STT → LLM → TTS pipelines on a single 15 GB T4 GPU.
+> **Ideal For:** Developers building open-weight voice agents, learners practicing English speaking or technical interviews using **Coach** / **Tutor** personas, and builders experimenting with streaming STT → LLM → TTS pipelines on a single 15 GB T4 GPU.
 
 ---
 
@@ -54,14 +54,14 @@
 
 | Category | Feature | Description |
 | :--- | :--- | :--- |
-| **Dual Interface** | **Voice Orb + Chat Modes** | Switch instantly between an animated reactive Voice Orb and a ChatGPT-style feed with shared history. |
+| **Dual Interface** | **Voice Orb + Chat Modes** | Switch seamlessly between an animated reactive Voice Orb and a ChatGPT-style feed with shared history. |
 | **Streaming Audio** | **Sentence-Level Kokoro TTS** | Streams tokens from `Qwen3.5-4B` and synthesizes each sentence immediately for low time-to-first-audio. |
-| **Natural Barge-In** | **Instant Interrupt (`Esc` / Voice)** | Speaking while Nova talks—or pressing `Esc`—halts Web Audio playback and cancels the active backend turn. |
-| **Speaker Security** | **3D-Speaker CAM++ Voice-Lock** | Enrolls a 3-second voiceprint and checks cosine similarity before transcribing speech. |
-| **Client-Side VAD** | **Silero Neural VAD** | Detects speech boundaries and filters background silence directly in the browser before uploading 16 kHz WAV audio. |
-| **Session Management** | **Multi-Session Sidebar** | Create, switch, rename, delete, export (`.txt`), clear current chat, or wipe all Drive user data. |
-| **Observability** | **Live Telemetry + JSONL Logs** | Measures `stt_ms`, `llm_ttft_ms`, `tok_per_sec`, `tts_first_ms`, `total_ms`, and `guardrail` states per turn. |
-| **Colab Automation** | **Quick-Solve Control Panel** | Clean Form-view dashboard (`cellView: "form"`) with automated diagnostics, setup repair, and tunnel retries. |
+| **Natural Barge-In** | **Instant Interrupt (`Esc` / Voice)** | Speaking while Nova talks—or pressing `Esc`—stops Web Audio playback and cancels the active backend turn. |
+| **Speaker Security** | **3D-Speaker CAM++ Voice-Lock** | Enrolls a 3-second voiceprint and checks cosine similarity before transcribing audio. |
+| **Client-Side VAD** | **Silero Neural VAD** | Detects speech boundaries and filters silence in the browser before sending 16 kHz WAV audio. |
+| **Session Management** | **Multi-Session Sidebar** | Create, switch, rename, delete, export (`.txt`), clear current chat, or wipe all Drive data. |
+| **Observability** | **Live Telemetry + JSONL Logs** | Tracks `stt_ms`, `llm_ttft_ms`, `tok_per_sec`, `tts_first_ms`, `total_ms`, and `guardrail` events per turn. |
+| **Colab Automation** | **Quick-Solve Control Panel** | Hidden-code Form view (`cellView: "form"`) with one-click diagnostics, auto-setup, and tunnel retries. |
 
 ---
 
@@ -118,38 +118,38 @@ flowchart TD
 
 ## 🧱 Complete Tech Stack
 
-| Layer | Technology / Model | Configuration / Runtime | Approx. Footprint | Responsibility |
-| :--- | :--- | :--- | :--- | :--- |
-| **Frontend UI** | Single-File HTML5 + CSS3 + Vanilla JS | Responsive Glassmorphism + HTML5 Canvas (`#orbCanvas`) | Embedded | Renders Voice Orb themes, Chat feed, Sidebar sessions, and Settings drawer. |
-| **Browser Audio & VAD** | `@ricky0123/vad-web@0.0.31` + `onnxruntime-web@1.22.0` + Web Audio API | Client-side WASM + 16 kHz PCM WAV encoder | CDN | Detects speech activity, handles mic mute/barge-in, and decodes TTS audio chunks. |
-| **Public Tunnel** | `cloudflared` (`cloudflared-linux-amd64`) | Ephemeral Quick Tunnel (`trycloudflare.com`) + stdout drain thread | Cached in Drive `bin/` | Exposes Colab localhost `127.0.0.1:8000` securely over HTTPS/WSS. |
-| **Backend Server** | `FastAPI` + `Uvicorn` (`ThreadedServer`) + `websockets` | Async WebSocket (`/ws/voice`) + 3 `ThreadPoolExecutor`s | Python pkg | Serves web UI, routes binary/JSON frames, manages turns and session storage. |
-| **Speech-to-Text (STT)** | `mobiuslabsgmbh/faster-whisper-large-v3-turbo` | CTranslate2 (`device="cuda"`, `compute_type="int8"`) | ~1.51 GB | Transcribes 16 kHz English audio with RMS silence and phantom-phrase filtering. |
-| **Language Model (LLM)** | `unsloth/Qwen3.5-4B-GGUF` (`Q4_K_M`) | `llama-cpp-python` (`n_ctx=8192`, `n_gpu_layers=-1`, CUDA 13.0 wheel) | ~2.55 GB | Non-thinking streaming response generation (`max_tokens=200`, `temp=0.55`). |
-| **Text-to-Speech (TTS)** | `Kokoro-82M v1.0` (`kokoro-onnx`) | `onnxruntime-gpu` (`CUDAExecutionProvider`) + `espeak-ng` | Model + Voice Pack | Synthesizes natural US/UK English WAV audio per completed sentence. |
-| **Speaker Verification** | `3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx` | `sherpa-onnx` (`provider="cpu"`, 2 threads) | ~28 MB | Generates normalized speaker embeddings for cosine-similarity Voice-Lock. |
-| **CUDA System Libs** | `nvidia-cublas-cu12` + `ffmpeg` + `espeak-ng` | `/etc/ld.so.conf.d/cu12_whisper.conf` + `ldconfig` | Auto-configured | Provides CUDA shared libraries and audio synthesis tooling on Colab VMs. |
-| **Colab Control Panel** | `ipywidgets` + Colab Form View (`cellView: "form"`) | Hidden-code notebook interface | Built-in | Provides Health Check, Auto-Fix & Launch, Link Refresh, and Reset Server buttons. |
-| **Persistence & Logs** | Google Drive (`/content/drive/MyDrive/AI_Voice_Assistant`) | JSON (`sessions.json`), NumPy (`.npy`), JSONL (`traces.jsonl`) | Drive storage | Retains models, cached wheels, multi-session chats, voiceprint, and traces. |
+| Layer | Technology / Model | Runtime / Config | Role |
+| :--- | :--- | :--- | :--- |
+| **Frontend UI** | HTML5 + CSS3 + Vanilla JS | Embedded single-file + Canvas Orb | Voice Orb, Chat feed, Sidebar & Settings |
+| **Browser Audio & VAD** | `vad-web@0.0.31` + `ort-web@1.22.0` | Client WASM + Web Audio API | Speech detection, mute/barge-in, WAV playback |
+| **Public Tunnel** | `cloudflared` (`linux-amd64`) | Quick Tunnel + stdout drain thread | Exposes `127.0.0.1:8000` via HTTPS / WSS |
+| **Backend Server** | `FastAPI` + `Uvicorn` + `websockets` | Async `/ws/voice` + 3 executors | UI serving, WebSocket frames & session API |
+| **Speech-to-Text (STT)** | `faster-whisper-large-v3-turbo` | CTranslate2 (`cuda`, `int8`, ~1.51 GB) | 16 kHz English STT + silence/phantom filter |
+| **Language Model (LLM)** | `Qwen3.5-4B-GGUF` (`Q4_K_M`) | `llama-cpp-python` (CUDA, ~2.55 GB) | Streaming reply generation (`n_ctx=8192`) |
+| **Text-to-Speech (TTS)** | `Kokoro-82M v1.0` (`kokoro-onnx`) | `onnxruntime-gpu` (`CUDA`) + `espeak-ng` | Real-time US/UK English sentence synthesis |
+| **Speaker Verification** | `3D-Speaker CAM++` (`voxceleb_16k`) | `sherpa-onnx` (`cpu`, ~28 MB) | Cosine-similarity Voice-Lock verification |
+| **CUDA System Libs** | `nvidia-cublas-cu12` + `ffmpeg` | `/etc/ld.so.conf.d/` + `ldconfig` | CUDA shared library & audio support |
+| **Colab Control Panel** | `ipywidgets` + Colab Form View | `cellView: "form"` | Hidden-code 4-button diagnostics & launcher |
+| **Drive Persistence** | Google Drive (`AI_Voice_Assistant`) | JSON + `.npy` + `.jsonl` | Stores models, wheels, chats & voiceprint |
 
 ---
 
 ## 📊 Telemetry & Execution Pipeline
 
-Every completed or filtered turn logs structured timing and guardrail metadata to `logs/traces.jsonl` and displays live stats in **Studio Settings → Live Telemetry**.
+Every turn logs timing and guardrail metadata to `logs/traces.jsonl` and updates **Studio Settings → Live Telemetry**.
 
 ### Tracked Telemetry Fields
 
-| Field | Type / Unit | Description |
-| :--- | :--- | :--- |
-| `stt_ms` | `ms` | Whisper `large-v3-turbo` inference latency (`0` in Chat text turns). |
+| Field | Unit | Description |
+| :--- | :---: | :--- |
+| `stt_ms` | `ms` | Whisper `large-v3-turbo` transcription latency (`0` in Chat mode). |
 | `llm_ttft_ms` | `ms` | Time-To-First-Token from `Qwen3.5-4B`. |
 | `llm_ms` | `ms` | Total streaming LLM generation duration. |
-| `tokens_out` / `tok_per_sec` | `int` / `tok/s` | Generated output tokens and streaming throughput. |
-| `tts_first_ms` | `ms` | Latency to synthesize the first playable Kokoro audio chunk. |
-| `total_ms` | `ms` | End-to-end turn processing latency. |
-| `voice_lock_sim` | `float` (`0.0–1.0`) | Cosine similarity score against enrolled `voiceprint.npy`. |
-| `guardrail` / `status` | `string` | Turn outcome (`ok`, `too_long`, `prompt_injection`, `repetition_cut`, `ignored_speaker`, or `filtered_empty_stt`). |
+| `tokens_out` / `tok_per_sec` | `int` / `tok/s` | Output token count and generation throughput. |
+| `tts_first_ms` | `ms` | Time to synthesize the first playable Kokoro audio chunk. |
+| `total_ms` | `ms` | End-to-end turn completion latency. |
+| `voice_lock_sim` | `0.0–1.0` | Cosine similarity score against enrolled `voiceprint.npy`. |
+| `guardrail` / `status` | `string` | `ok`, `too_long`, `prompt_injection`, `repetition_cut`, `ignored_speaker`, or `filtered_empty_stt`. |
 
 ### Single-GPU Concurrency Model
 
@@ -161,51 +161,84 @@ flowchart LR
     E1 -->|Sentence Queue| E2
 ```
 
-Dedicating single-worker `ThreadPoolExecutor` queues keeps CUDA VRAM allocation predictable on a **15 GB T4 GPU** while allowing **LLM token streaming** and **Kokoro sentence synthesis** to overlap cleanly.
+Dedicated single-worker `ThreadPoolExecutor` queues keep CUDA memory predictable on a **15 GB T4 GPU** while overlapping **LLM token streaming** and **Kokoro TTS synthesis**.
 
 ---
 
 ## Quick-Solve Control Panel
 
-Step 2 uses Colab Form View (`cellView: "form"`) to keep notebook code hidden behind a clean, 4-button operational dashboard:
+Step 2 uses Colab Form View (`cellView: "form"`) to hide notebook code behind a 4-button operational dashboard:
 
 | Button | Action | When to Use |
 | :--- | :--- | :--- |
-| **🩺 Health Check** | Inspects T4 GPU (`nvidia-smi`), Google Drive mount, `cloudflared`, `libcublas.so.12`, GPU RAM model state, Port `8000`, Python packages, and all 5 cached model files. | Verify environment readiness or diagnose what needs repair after a VM reset. |
-| **🚀 Auto-Fix & Launch** | Mounts Drive, downloads any missing models, installs missing packages / CUDA `ldconfig` / `llama-cpp-python` wheel, loads & warms up models, starts Uvicorn, and launches `cloudflared` (with **3x automatic retry**). | Primary launcher (runs automatically when Step 2 is executed). |
-| **🔗 Refresh Link** | Kills stale `cloudflared` processes and creates a fresh `trycloudflare.com` link in ~2–3 seconds **without reloading GPU models**. | Use if the tunnel link drops or fails to open while the runtime is active. |
-| **🧹 Reset Server** | Cleanly stops `_voice_server` (`should_exit` + `force_exit`), kills tunnels, and waits for Port `8000` to close without crashing the Colab kernel. | Use if Port `8000` needs a clean restart. |
+| **🩺 Health Check** | Checks T4 GPU (`nvidia-smi`), Drive mount, `cloudflared`, `libcublas.so.12`, GPU RAM models, Port `8000`, packages, and all 5 cached models. | Verify readiness or inspect missing items after a VM reset. |
+| **🚀 Auto-Fix & Launch** | Mounts Drive, downloads missing models, installs packages / CUDA `ldconfig` / wheels, warms up models, starts Uvicorn, and launches `cloudflared` (3x retry). | Primary launch button (runs automatically on Step 2 play). |
+| **🔗 Refresh Link** | Kills stale `cloudflared` processes and generates a new `trycloudflare.com` URL in ~2–3 seconds **without reloading GPU models**. | Use if the link expires or fails to open while runtime is active. |
+| **🧹 Reset Server** | Cleanly stops `_voice_server` (`should_exit` + `force_exit`), kills tunnels, and waits for Port `8000` release without crashing Colab. | Use if Port `8000` needs a clean restart. |
 
 ---
 
 ## 🚀 Quick Start Guide
 
-1. **Open the Notebook:** Click the **Open In Colab** badge at the top (or upload `Nova_AI_Voice_Chat_Studio.ipynb` to Google Colab).
-2. **Select GPU Runtime:** Navigate to `Runtime → Change runtime type → Hardware accelerator → T4 GPU`.
-3. **Run Step 1 *(First Time Only)*:** Click ▶ on **Step 1** to mount Google Drive and cache all models under `MyDrive/AI_Voice_Assistant/models/`. *(Skipped automatically in future sessions once cached.)*
-4. **Run Step 2 (Quick-Solve & Launch):** Click ▶ on **Step 2**. It automatically:
-   - Mounts Google Drive (`/content/drive`)
-   - Installs dependencies and configures CUDA libraries (~30s on a fresh VM)
-   - Loads & warms up Whisper, Qwen3.5-4B, Kokoro, and CAM++
-   - Displays the **🚀 Open Nova Studio** card and live URL.
-5. **Start Talking or Chatting:** Open the link, grant microphone permission, and tap **Start Call** (or switch to **💬 Chat**).
+1. **Open the Notebook:** Click **Open In Colab** above (or upload `Nova_AI_Voice_Chat_Studio.ipynb`).
+2. **Select GPU Runtime:** Go to `Runtime → Change runtime type → Hardware accelerator → T4 GPU`.
+3. **Run Step 1 *(First Time Only)*:** Click ▶ on **Step 1** to mount Drive and cache models under `MyDrive/AI_Voice_Assistant/models/`. *(Skipped automatically later.)*
+4. **Run Step 2:** Click ▶ on **Step 2** to mount Drive, configure the VM (~30s on a fresh VM), warm up models, and generate the **🚀 Open Nova Studio** link.
+5. **Open Studio:** Open the link, allow microphone access, and click **Start Call** (or switch to **💬 Chat**).
 
 > [!NOTE]
-> Google Colab free VMs disconnect after extended inactivity and assign a fresh VM on return. When reopening the notebook later, simply click ▶ on **Step 2** once — your Drive models, sessions, and voiceprint stay preserved.
+> Google Colab free VMs disconnect after extended inactivity and assign a fresh VM when you return. Simply click ▶ on **Step 2** once — your Drive models, chat history, and voiceprint stay safe.
 
 ---
 
-## 🎙️ Studio Controls, Voices & Personas
+## 🎙️ Studio Panel Buttons & Settings
 
-### AI Personas
+### 1. Top Bar & Workspace Buttons
+
+| Button / Control | Location | Function |
+| :--- | :--- | :--- |
+| **`☰` / `✕`** | Top Left / Sidebar | Toggle the multi-session conversation sidebar open or collapsed. |
+| **Status Chip (`● Voice Lock`)** | Top Left | Green dot indicates live WebSocket connection; label shows `Voice Lock: ON` or `OFF`. |
+| **`🎙️ Voice` / `💬 Chat`** | Top Center | Switch between Voice Orb Mode and ChatGPT-style Text Mode (pauses active call on Chat switch). |
+| **Persona Dropdown (`#personaSelect`)** | Top Right | Switch AI personality (`✨ Companion`, `🎯 Coach`, or `💻 Tutor`). |
+| **`CC`** | Top Right | Toggle live user & AI captions below the Voice Orb ON/OFF. |
+| **`🔊` / `🔇`** | Top Right | Toggle spoken Kokoro TTS replies ON/OFF in Voice Mode (turning OFF stops playback). |
+| **`⚙️`** | Top Right | Slide open or close the **Studio Settings & Telemetry** drawer. |
+
+### 2. Voice Orb, Chat & Sidebar Buttons
+
+| Button / Control | Mode / Location | Function |
+| :--- | :--- | :--- |
+| **`Start Call` / `End Call`** | Voice Mode | Initializes browser Silero VAD + WebSocket and starts/stops hands-free voice chat. |
+| **`🎙️` / `🔇` (Mute)** | Voice Mode | Mutes/unmutes your mic during an active call (`Space` shortcut). |
+| **`✋` (Interrupt)** | Voice Mode | Stops AI audio playback immediately and cancels the active backend reply (`Esc` shortcut). |
+| **`Send` / `Enter`** | Chat Mode | Sends typed text over WebSocket silently (unless you click **🔊 Listen**). |
+| **`🔊 Listen`** | Chat Assistant Bubble | Synthesizes and plays that specific assistant reply using the selected Kokoro voice & speed. |
+| **`＋ New Conversation`** | Left Sidebar | Creates a fresh conversation session and switches to it. |
+| **`⋮` (`Rename` / `Delete`)** | Sidebar Session Item | Context menu to rename (`✏️ Rename`) or delete (`🗑️ Delete`) any chat session. |
+| **`⬇️ Export Transcript (.txt)`** | Sidebar Footer | Downloads the active chat session as `nova_chat_<id>.txt`. |
+| **`🧹 Clear Current Chat`** | Sidebar Footer | Clears messages in the currently active session while keeping other sessions intact. |
+| **`🔥 Wipe All Drive Data`** | Sidebar Footer | Permanently deletes all sessions, `voiceprint.npy`, and `traces.jsonl` from Google Drive. |
+
+### 3. Studio Settings Drawer (`⚙️`)
+
+| Setting | Range / Options | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Orb Visual Theme** | `🌊 Ocean Cyan`, `🌌 Aurora Violet`, `🌿 Emerald Pulse`, `🌅 Sunset Amber` | `🌊 Ocean Cyan` | Changes the animated canvas orb color palette across idle/listen/speak states. |
+| **Nova Voice** | `af_heart`, `af_bella`, `af_nova`, `bf_emma`, `am_michael`, `am_adam`, `bm_george` | `af_heart` | Selects US (`en-us`) or British (`en-gb`) Kokoro TTS voice profile. |
+| **Voice Speed** | `0.85x` – `1.25x` (`0.05` step) | `1.0x` | Controls Kokoro speech playback speed. |
+| **🎙️ Lock Voice (3s)** | 3-second mic capture (`startVoiceEnroll`) | Unenrolled | Records 3s of your speech to save `voiceprint.npy` in Drive; changes to `🔄 Re-Lock (3s)`. |
+| **🔓 OFF / 🔒 ON** | Toggle (`toggleVoiceLock`) | `🔓 OFF` | Enables/disables speaker verification before Whisper STT runs. |
+| **Strictness** | `0.20` – `0.65` (`0.05` step) | `0.38` | Cosine-similarity threshold; higher values require a closer voice match. |
+| **📊 Live Telemetry** | Auto-updated read-only box | Waiting | Displays `STT`, `LLM 1st tok`, `tok/s`, `TTS`, `Total`, `Guard`, and `Mode` per turn. |
+
+### 4. AI Personas, Kokoro Voices & Keyboard Shortcuts
 
 | Persona | Behavior Style |
 | :--- | :--- |
-| **✨ Companion** *(Default)* | Warm, upbeat, natural conversational friend. |
-| **🎯 Coach** | Friendly English speaking & interview coach offering smoother phrasing tips and follow-up questions. |
-| **💻 Tutor** | Sharp, encouraging coding and study buddy explaining concepts with clear intuition and spoken examples. |
-
-### Kokoro English Voices & Themes
+| **✨ Companion** *(Default)* | Warm, upbeat, conversational friend with concise natural replies. |
+| **🎯 Coach** | English speaking & interview coach offering smoother phrasing tips and follow-ups. |
+| **💻 Tutor** | Technical & study buddy explaining concepts with intuition and crisp spoken examples. |
 
 | Voice ID | Profile | Accent |
 | :--- | :--- | :--- |
@@ -217,17 +250,11 @@ Step 2 uses Colab Form View (`cellView: "form"`) to keep notebook code hidden be
 | `am_adam` | Male — Adam | US English (`en-us`) |
 | `bm_george` | Male — George | British English (`en-gb`) |
 
-- **Orb Themes:** `🌊 Ocean Cyan` · `🌌 Aurora Violet` · `🌿 Emerald Pulse` · `🌅 Sunset Amber`
-- **Voice Speed:** `0.85x` – `1.25x` (`0.05` step)
-- **Voice-Lock Strictness:** `0.20` – `0.65` (Default `0.38`)
-
-### Keyboard Shortcuts
-
 | Shortcut | Context | Action |
 | :--- | :--- | :--- |
 | `Space` | Active Voice Call | Mute / Unmute microphone |
-| `Esc` | AI Speaking | Immediately interrupt AI audio & turn |
-| `Enter` | Chat Input Focused | Send text message |
+| `Esc` | AI Speaking | Interrupt AI audio & cancel active turn |
+| `Enter` | Chat Input Focused | Send chat message |
 
 ---
 
@@ -256,14 +283,14 @@ MyDrive/AI_Voice_Assistant/
 > [!IMPORTANT]
 > Never commit your Google Drive `history/`, `logs/`, or `voiceprint.npy` files to a public repository. Keep only `Nova_AI_Voice_Chat_Studio.ipynb` in version control.
 
-### Built-In Safety & Privacy Layers
+### Safety & Privacy Guardrails
 
 | Layer | Protection Mechanism |
 | :--- | :--- |
-| **Input Guardrails** | Rejects voice clips over `20.0s` (`too_long`) and filters prompt-injection attempts (`prompt_injection`). |
-| **STT Hallucination Filter** | Drops low-energy silence (`rms < 0.008`, `peak < 0.035`), high `no_speech_prob` (`> 0.65`), low `avg_logprob` (`< -1.15`), and common Whisper phantom phrases. |
-| **Output Hygiene** | Strips URLs, markdown characters, and non-ASCII noise; redacts accidental `sk_`/`hf_`/`ghp_` key patterns; cuts repetition loops (`repetition_cut`). |
-| **XSS Protection** | Chat bubbles, live captions, and session titles render strictly via `.innerText`. |
+| **Input Guardrails** | Rejects audio clips longer than `20.0s` (`too_long`) and filters prompt-injection attempts (`prompt_injection`). |
+| **STT Hallucination Filter** | Drops silence (`rms < 0.008`, `peak < 0.035`), high `no_speech_prob` (`> 0.65`), low `avg_logprob` (`< -1.15`), and phantom YouTube phrases. |
+| **Output Hygiene** | Strips URLs, markdown characters, and non-ASCII noise; redacts `sk_`/`hf_`/`ghp_` key patterns; cuts repetition loops (`repetition_cut`). |
+| **XSS Protection** | Chat bubbles, captions, and session titles render strictly via `.innerText`. |
 
 ---
 
@@ -271,11 +298,11 @@ MyDrive/AI_Voice_Assistant/
 
 | Issue | Root Cause | Resolution |
 | :--- | :--- | :--- |
-| **Drive asks to mount again after returning later** | Colab resets idle free VMs and allocates a fresh runtime. | Click ▶ on **Step 2** once; cached models and chat history remain safe in Drive. |
+| **Drive asks to mount again after returning later** | Colab disconnects idle free VMs and assigns a fresh runtime. | Click ▶ on **Step 2** once; cached models and history remain intact in Drive. |
 | **Cloudflare link did not appear** | Temporary Cloudflare quick-tunnel hiccup or stale tunnel process. | Click **🔗 Refresh Link** in the Control Panel (auto-retries 3x without reloading models). |
-| **`Mic or VAD error` in browser** | Microphone permission blocked, CDN failed to load, or WebSocket disconnected. | Allow mic access in browser settings, run **🩺 Health Check**, or click **🔗 Refresh Link** and refresh the page. |
-| **GPU not detected** | Colab runtime set to CPU. | Switch via `Runtime → Change runtime type → T4 GPU`, then run **Step 2**. |
-| **Port 8000 stuck after manual interrupt** | Previous server thread still bound. | Click **🧹 Reset Server**, then **🚀 Auto-Fix & Launch**. |
+| **`Mic or VAD error` in browser** | Mic permission blocked, CDN failed to load, or WebSocket disconnected. | Allow mic access in browser site settings, run **🩺 Health Check**, or click **🔗 Refresh Link** and reload the page. |
+| **GPU not detected** | Colab runtime set to CPU. | Go to `Runtime → Change runtime type → T4 GPU`, then run **Step 2**. |
+| **Port 8000 stuck after manual interrupt** | Previous server thread still closing. | Click **🧹 Reset Server**, then **🚀 Auto-Fix & Launch**. |
 
 ---
 
