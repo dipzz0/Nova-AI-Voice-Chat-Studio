@@ -1,0 +1,33 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+*.log
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+*token*
+Gi.txt
+
+# Nova Studio Runtime / Google Drive Personal Data & Large Artifacts
+models/
+wheels/
+bin/
+history/
+logs/
+sessions.json
+chat_history.json
+traces.jsonl
+voiceprint.npy
+*.npy
+*.jsonl
+*.gguf
+*.onnx
+*.bin
+*.whl
+*.wav
+cloudflared
