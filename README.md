@@ -65,7 +65,7 @@
 
 ---
 
-## 🏗️ System Architecture
+## 📐 System Architecture
 
 ```mermaid
 flowchart TD
@@ -165,7 +165,7 @@ Dedicated single-worker `ThreadPoolExecutor` queues keep CUDA memory predictable
 
 ---
 
-## Quick-Solve Control Panel
+## ⚡ Quick-Solve Control Panel
 
 Step 2 uses Colab Form View (`cellView: "form"`) to hide notebook code behind a 4-button operational dashboard:
 
@@ -191,7 +191,7 @@ Step 2 uses Colab Form View (`cellView: "form"`) to hide notebook code behind a 
 
 ---
 
-## 🎙️ Studio Panel Buttons & Settings
+## 🎤 Studio Panel Buttons & Settings
 
 ### 1. Top Bar & Workspace Buttons
 
@@ -294,7 +294,7 @@ MyDrive/AI_Voice_Assistant/
 
 ---
 
-## 🛠️ Troubleshooting & FAQ
+## 🔧 Troubleshooting & FAQ
 
 | Issue | Root Cause | Resolution |
 | :--- | :--- | :--- |
